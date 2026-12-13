@@ -192,7 +192,7 @@ def put_allocation_rules(body: dict):
 
 
 
-@router.post("/api/allocation/simulate")
+@router.post("/api/allocation/simulate", dependencies=[Depends(require_scope("read"))])
 
 def simulate_allocation(body: dict):
 
