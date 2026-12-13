@@ -30,7 +30,7 @@ from packages.api.backend.routers.deps import (
 )
 from packages.api.backend.security.core import require_scope
 
-router = APIRouter(dependencies=[Depends(require_scope("write"))])
+router = APIRouter()
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 
 
 
-@router.get("/api/merchant-map")
+@router.get("/api/merchant-map", dependencies=[Depends(require_scope("read"))])
 
 def get_merchant_map():
 
@@ -64,7 +64,7 @@ def get_merchant_map():
 
 
 
-@router.post("/api/merchant-map/remember")
+@router.post("/api/merchant-map/remember", dependencies=[Depends(require_scope("write"))])
 
 def remember_merchant(body: dict):
 
@@ -102,7 +102,7 @@ def remember_merchant(body: dict):
 
 
 
-@router.delete("/api/merchant-map/{merchant_name}")
+@router.delete("/api/merchant-map/{merchant_name}", dependencies=[Depends(require_scope("write"))])
 
 def forget_merchant(merchant_name: str):
 
@@ -132,7 +132,7 @@ def forget_merchant(merchant_name: str):
 
 
 
-@router.get("/api/allocation/rules")
+@router.get("/api/allocation/rules", dependencies=[Depends(require_scope("read"))])
 
 def get_allocation_rules():
 
@@ -156,7 +156,7 @@ def get_allocation_rules():
 
 
 
-@router.put("/api/allocation/rules")
+@router.put("/api/allocation/rules", dependencies=[Depends(require_scope("write"))])
 
 def put_allocation_rules(body: dict):
 

@@ -3,9 +3,9 @@
 // Falls back to legacy OCR ensemble if AI endpoint unavailable.
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { apiScanReceiptAI, apiScanReceipt, apiExportReceipt, useAIStatus } from "../finance/useApi.js";
+import { apiScanReceiptAI, apiScanReceipt, apiExportReceipt, useAIStatus, apiFetch } from "../finance/useApi.js";
 import AIPassiveStatus from "../behavioral/AIPassiveStatus.jsx";
-import { fmt, CATEGORIES, PAY_LIST, API_BASE } from "../finance/constants.js";
+import { fmt, CATEGORIES, PAY_LIST } from "../finance/constants.js";
 import { CatIcon } from "../finance/icon-maps.jsx";
 import { Modal, Empty, FormGroup, FormRow } from "../components.jsx";
 import { useI18n } from "../i18n/context.js";
@@ -14,9 +14,8 @@ import { IconCamera, IconCheck, IconSparkles, IconScan, IconFlash, IconML, IconR
 // â”€â”€ Merchant memory API helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function apiRememberMerchant(merchantName, category) {
   try {
-    await fetch(`${API_BASE}/merchant-map/remember`, {
+    await apiFetch("/merchant-map/remember", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ merchant_name: merchantName, category }),
     });
   } catch { /* non-fatal */ }
