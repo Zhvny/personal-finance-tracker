@@ -22,8 +22,10 @@
 
 ## Blocker for full compose/gateway smoke
 
-- `docker compose up -d --build` failed during image build (`xgboost`/`scikit-learn` compile, Docker engine EOF). Source is volume-mounted in compose, so code fixes do not require rebuild; but no python service image exists locally yet.
-- Next: retry build when Docker stable (more memory), or switch build to prebuilt wheels/base image, or run services locally outside docker.
+- `docker compose up -d --build` (alpine) failed during image build (`xgboost`/`scikit-learn` source compile, Docker engine EOF). 
+- Fix applied: `5f90202` switched Dockerfile to `python:3.12-slim` (prebuilt wheels). Image built OK (`pf-tracker-gateway:latest`).
+- Container smoke: `market` service booted on slim image (uvicorn up, prisma connected). `/health/live` 200. Auth-protected endpoints returned structured 503 (auth not configured in isolated run), not 502/crash.
+- Remaining for full compose smoke: host port 5432 conflict with existing local Postgres prevents default compose postgres bind; run compose with override or point services to host.docker.internal.
 
 ## Next commands (when image available)
 
