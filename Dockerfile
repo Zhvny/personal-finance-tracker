@@ -1,22 +1,22 @@
 # Stage 1: Build Python dependencies
-FROM python:3.12-alpine AS python-builder
+FROM python:3.12-slim AS python-builder
 WORKDIR /app
-# openmp-dev: scikit-learn needs OpenMP headers at build time
-# g++ cmake: xgboost compiles from source on alpine (no wheels available)
-# linux-headers: build tools for psutil
-RUN apk add --no-cache gcc g++ musl-dev postgresql-dev openmp-dev cmake linux-headers
+# libpq-dev for psycopg2; build tools for packages without wheels.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc g++ libpq-dev cmake \
+    && rm -rf /var/lib/apt/lists/*
 COPY requirements.prod.txt .
 RUN pip install --user --no-cache-dir -r requirements.prod.txt
 
 # Stage 2: Final Runtime (backend only; frontend apps/web punya Dockerfile sendiri)
-FROM python:3.12-alpine
+FROM python:3.12-slim
 WORKDIR /app
 
-# Install minimal runtime libraries.
-# libgomp: scikit-learn runtime needs OpenMP shared library
-# libstdc++: xgboost runtime needs C++ standard library
-# openssl: Prisma query-engine binary needs libssl at runtime
-RUN apk add --no-cache libpq tesseract-ocr libgomp libstdc++ openssl
+# libpq5: psycopg2 runtime. tesseract-ocr: receipt OCR. libgomp1: sklearn/xgboost OpenMP.
+# openssl+ca-certificates: Prisma query-engine + HTTPS.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 tesseract-ocr libgomp1 openssl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=python-builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
@@ -26,7 +26,7 @@ COPY packages/ ./packages/
 COPY services/ ./services/
 
 # Generate Prisma client (services import it at startup; generated code is
-# intentionally untracked, so bake it into the image — same as CI's api job).
+# intentionally untracked, so bake it into the image - same as CI's api job).
 RUN prisma generate --schema=packages/database/schema.prisma
 
 ENV PYTHONPATH=/app:/app/packages
