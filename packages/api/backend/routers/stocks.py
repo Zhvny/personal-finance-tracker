@@ -30,15 +30,39 @@ logger = logging.getLogger("api.router.stocks")
 
 router = APIRouter(prefix="/api/stocks", tags=["stocks"], dependencies=[Depends(require_scope("read"))])
 
-# Dependency Injection / Components Init
-_config = AppConfig.load(str(_STOCK_ANALYZER / "config.yaml"))
-_repo = StockRepository(_config)
-_service = StockAnalysisService(_repo, _config)
+# Dependency Injection / Components Init (lazy to keep service bootable)
+_config = None
+_repo = None
+_service = None
+_init_error = None
+
+
+def _ensure_service() -> StockAnalysisService:
+    global _config, _repo, _service, _init_error
+    if _service is not None:
+        return _service
+    if _init_error is not None:
+        raise HTTPException(status_code=503, detail=f"Stock service unavailable: {_init_error}")
+    try:
+        _config = AppConfig.load(str(_STOCK_ANALYZER / "config.yaml"))
+        _repo = StockRepository(_config)
+        _service = StockAnalysisService(_repo, _config)
+        return _service
+    except Exception as e:
+        _init_error = str(e)
+        logger.exception("Stock service init failed")
+        raise HTTPException(status_code=503, detail=f"Stock service unavailable: {_init_error}") from e
+
+
+def _ensure_repo() -> StockRepository:
+    _ensure_service()
+    assert _repo is not None
+    return _repo
 
 @router.get("/macro")
 async def get_macro_context():
     """Get macro regime and liquidity metrics."""
-    return await _repo.get_macro_context()
+    return await _ensure_repo().get_macro_context()
 
 @router.get("/whale/{ticker}")
 async def get_whale_signals(ticker: str, asset_type: str = "stock"):
@@ -54,7 +78,7 @@ async def analyze_ticker(ticker: str):
     """Analyze a single ticker with full technical and ML metrics."""
     try:
         # Service already uses run_in_executor internally
-        res = await _service.analyze_ticker(ticker.upper())
+        res = await _ensure_service().analyze_ticker(ticker.upper())
         if not res:
             raise HTTPException(status_code=404, detail=f"Analysis failed for {ticker}")
         return res
@@ -67,7 +91,7 @@ async def analyze_ticker(ticker: str):
 @router.get("/analyze/{ticker}/base")
 async def get_ticker_base(ticker: str):
     """Get basic price and signal data for a ticker."""
-    res = await _service.analyze_ticker(ticker.upper())
+    res = await _ensure_service().analyze_ticker(ticker.upper())
     if not res:
         raise HTTPException(status_code=404, detail=f"Base data unavailable for {ticker}")
     return {
@@ -81,12 +105,12 @@ async def get_ticker_base(ticker: str):
 @router.get("/analyze/{ticker}/chart")
 async def get_ticker_chart(ticker: str, period: str = "1y"):
     """Get historical price data for charting."""
-    return await _service.get_history(ticker.upper(), period)
+    return await _ensure_service().get_history(ticker.upper(), period)
 
 @router.get("/analyze/{ticker}/sentiment")
 async def get_ticker_sentiment(ticker: str):
     """Get sentiment and macro correlation metrics."""
-    res = await _service.analyze_ticker(ticker.upper())
+    res = await _ensure_service().analyze_ticker(ticker.upper())
     if not res:
         raise HTTPException(status_code=404, detail=f"Sentiment data unavailable for {ticker}")
     return {
@@ -99,7 +123,7 @@ async def get_ticker_sentiment(ticker: str):
 @router.get("/analyze/{ticker}/technicals")
 async def get_ticker_technicals(ticker: str):
     """Get technical indicators and ML forecast metrics."""
-    res = await _service.analyze_ticker(ticker.upper())
+    res = await _ensure_service().analyze_ticker(ticker.upper())
     if not res:
         raise HTTPException(status_code=404, detail=f"Technical data unavailable for {ticker}")
     return {
@@ -117,22 +141,22 @@ async def get_ticker_technicals(ticker: str):
 @router.get("/analyze/{ticker}/dxy")
 async def get_dxy_analysis(ticker: str):
     """Get only DXY divergence analysis for a ticker."""
-    return await _service.get_dcds_analysis(ticker.upper())
+    return await _ensure_service().get_dcds_analysis(ticker.upper())
 
 @router.post("/analyze/batch")
 async def analyze_batch(tickers: List[str]):
     """Analyze a list of tickers in parallel."""
-    return await _service.analyze_batch(tickers)
+    return await _ensure_service().analyze_batch(tickers)
 
 @router.get("/favorites")
 async def get_favorites():
     """Get all favorite tickers."""
-    return await _repo.get_favorites()
+    return await _ensure_repo().get_favorites()
 
 @router.post("/favorites/{ticker}", dependencies=[Depends(require_scope("write"))])
 async def add_favorite(ticker: str):
     """Add a ticker to favorites."""
-    success = await _repo.add_favorite(ticker)
+    success = await _ensure_repo().add_favorite(ticker)
     if not success:
         logger.error(f"Failed to add {ticker} to favorites")
         raise HTTPException(status_code=500, detail=f"Failed to add {ticker} to favorites")
@@ -141,7 +165,7 @@ async def add_favorite(ticker: str):
 @router.delete("/favorites/{ticker}", dependencies=[Depends(require_scope("write"))])
 async def remove_favorite(ticker: str):
     """Remove a ticker from favorites."""
-    success = await _repo.remove_favorite(ticker)
+    success = await _ensure_repo().remove_favorite(ticker)
     if not success:
         logger.error(f"Failed to remove {ticker} from favorites")
         raise HTTPException(status_code=500, detail=f"Failed to remove {ticker} from favorites")
