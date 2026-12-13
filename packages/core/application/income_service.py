@@ -113,7 +113,10 @@ class IncomeService:
             # ── Reward Logic ──
             try:
                 # 1. Add Reward points: 1 point per 100,000 IDR
-                reward_to_add = amount / Decimal("100000")
+                # NOTE: frontend packages/web/src/rewards/rewardEngine.js uses SAVE_PER_100K=1000 (1000x higher).
+                # Do not change scale without real-data calibration + backfill plan (docs/ops/point-scale-adr.md).
+                POINTS_PER_100K_IDR = Decimal("1")
+                reward_to_add = amount / Decimal("100000") * POINTS_PER_100K_IDR
                 self.reward_service.add_reward_points(float(reward_to_add))
 
                 # 2. Add Savings to cumulative
