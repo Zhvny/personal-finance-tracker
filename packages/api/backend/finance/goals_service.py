@@ -81,10 +81,12 @@ def _parse_row(row: Dict[str, Any]) -> Dict[str, Any]:
         if pct / 100.0 < expectation * 0.85:
             status = "behind_schedule"
 
+    goal_id = row["id"]
     return {
-        "goal_id": row["id"],
-        "name": row.get("name") or f"Goal #{row['id']}",
-        "title": row.get("name") or f"Goal #{row['id']}",
+        "id": goal_id,
+        "goal_id": goal_id,
+        "name": row.get("name") or f"Goal #{goal_id}",
+        "title": row.get("name") or f"Goal #{goal_id}",
         "target_amount": target,
         "current_amount": current,
         "target_date": target_date.isoformat() if target_date else None,

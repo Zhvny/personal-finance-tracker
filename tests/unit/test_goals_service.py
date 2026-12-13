@@ -38,6 +38,7 @@ def _create(gdb, name="Liburan Bali", target=5_000_000, current=0, due=None):
 def test_create_and_list_goal(gdb):
     goal = _create(gdb, due="2026-12-31")
     assert goal["goal_id"] == 1
+    assert goal["id"] == 1  # legacy frontend alias
     assert goal["name"] == "Liburan Bali" and goal["title"] == "Liburan Bali"
     assert goal["target_date"] == "2026-12-31" and goal["deadline"] == "2026-12-31"
     assert goal["pct_used"] == 0.0

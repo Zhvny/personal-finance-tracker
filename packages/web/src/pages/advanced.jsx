@@ -74,8 +74,9 @@ function GoalCard({ goal, onDeposit, onDelete, index = 0 }) {
   const { t } = useI18n();
   const [dep, setDep]           = useState("");
   const [depositing, setDepositing] = useState(false);
+  const goalId = goal.id ?? goal.goal_id;
 
-  const goalName   = goal.name || goal.title || t("advanced.goal_fallback", { id: goal.id });
+  const goalName   = goal.name || goal.title || t("advanced.goal_fallback", { id: goalId });
   const targetDate = goal.target_date || goal.deadline;
   const targetAmt  = Number(goal.target_amount)  || 0;
   const currentAmt = Number(goal.current_amount) || 0;
@@ -104,7 +105,7 @@ function GoalCard({ goal, onDeposit, onDelete, index = 0 }) {
   const handleDeposit = async () => {
     if (+dep <= 0) return;
     setDepositing(true);
-    await onDeposit(goal.id, +dep);
+    await onDeposit(goalId, +dep);
     setDep("");
     setDepositing(false);
   };
@@ -177,7 +178,7 @@ function GoalCard({ goal, onDeposit, onDelete, index = 0 }) {
               </div>
               <div style={{ fontSize: 8, color: "var(--tx3)", marginTop: 2, letterSpacing: "0.4px", textTransform: "uppercase" }}>{t("advanced.funded_lc")}</div>
             </div>
-            <button onClick={() => onDelete(goal.id)} title={t("common.delete")}
+            <button onClick={() => onDelete(goalId)} title={t("common.delete")}
               style={{ background: "none", border: "none", cursor: "pointer", color: "var(--tx3)", padding: "4px 2px", opacity: 0.6 }}>
               <IconDelete size={14} />
             </button>
@@ -220,7 +221,7 @@ function GoalCard({ goal, onDeposit, onDelete, index = 0 }) {
           <div style={{ borderTop: "1px solid var(--bdr)", paddingTop: 11 }}>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 7 }}>
               {quickPresets.map((preset) => (
-                <button key={preset} type="button" onClick={() => onDeposit(goal.id, preset)}
+                <button key={preset} type="button" onClick={() => onDeposit(goalId, preset)}
                   style={{
                     background: "var(--bg3)", border: "1px solid var(--bdr)",
                     borderRadius: 7, padding: "4px 9px",
@@ -309,6 +310,7 @@ export function GoalTracker() {
   };
 
   const handleDeposit = async (id, amount) => {
+    if (id == null) return;
     const g = goals.find((g) => g.id === id);
     if (!g) return;
     const current = Number(g.current_amount) || 0;
@@ -322,6 +324,7 @@ export function GoalTracker() {
   };
 
   const handleDelete = async (id) => {
+    if (id == null) return;
     try { await apiFetch(`/goals/${id}`, { method: "DELETE" }); load(); } catch {}
   };
 
@@ -415,7 +418,7 @@ export function GoalTracker() {
 
       {/* Goal cards */}
       {goals.map((g, i) => (
-        <GoalCard key={g.id} goal={g} index={i} onDeposit={handleDeposit} onDelete={handleDelete} />
+        <GoalCard key={g.id ?? g.goal_id ?? i} goal={g} index={i} onDeposit={handleDeposit} onDelete={handleDelete} />
       ))}
 
       {/* Add form */}
