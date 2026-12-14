@@ -305,7 +305,11 @@ def create_app() -> FastAPI:
         )
 
     @app.websocket("/ws/{path:path}")
+    @app.websocket("/api/ws/{path:path}")
     async def ws_proxy(ws: WebSocket, path: str):
+        await _ws_proxy_impl(ws, path)
+
+    async def _ws_proxy_impl(ws: WebSocket, path: str):
         if await _check_ws_auth(ws) is None:
             await ws.close(code=4401)
             return
@@ -315,8 +319,16 @@ def create_app() -> FastAPI:
         target = f"{upstream_base.replace('http', 'ws', 1)}/ws/{path}"
         if query:
             target += f"?{query}"
+        # Forward auth to upstream (browser WS can't set headers; query param is primary).
+        headers = {}
+        auth = ws.headers.get("authorization")
+        if auth:
+            headers["Authorization"] = auth
+        proto = ws.headers.get("sec-websocket-protocol")
+        if proto:
+            headers["Sec-WebSocket-Protocol"] = proto
         try:
-            async with websockets.connect(target, max_size=None) as upstream:
+            async with websockets.connect(target, max_size=None, additional_headers=headers or None) as upstream:
 
                 async def client_to_upstream():
                     while True:
