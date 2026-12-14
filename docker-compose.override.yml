@@ -199,11 +199,15 @@ services:
         - action: rebuild
           path: apps/web/package.json
 
+  # Run on-demand only: docker compose run --rm cli
   cli:
     build:
       context: .
       dockerfile: apps/cli/Dockerfile
-    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    profiles:
+      - cli
     volumes:
       - ./apps/cli:/app/apps/cli
       - ./packages:/app/packages
