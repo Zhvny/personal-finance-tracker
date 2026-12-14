@@ -43,6 +43,21 @@ class DatabaseManager:
                         logger.error(f"Failed to initialize PostgreSQL pool: {e}")
                         raise
 
+    @staticmethod
+    def _build_search_path(schema: str = None) -> str:
+        import re
+        ident = re.compile(r"^[a-zA-Z0-9_]+$")
+        raw_profile = Config.get_active_profile()
+        active_profile = raw_profile if (raw_profile and ident.match(raw_profile)) else "personal"
+        target_schemas = [active_profile, "financials", "core", "investment", "market", "audit", "system", "public"]
+        if schema:
+            if not ident.match(schema):
+                raise ValueError(f"Invalid schema identifier: {schema!r}")
+            if schema in target_schemas:
+                target_schemas.remove(schema)
+            target_schemas = [schema] + target_schemas
+        return ",".join(target_schemas)
+
     @classmethod
     @contextmanager
     def get_connection(cls, schema: str = None):
@@ -58,17 +73,7 @@ class DatabaseManager:
         active_pool = cls._pool
         conn = active_pool.getconn()
         try:
-            # Always set search_path to include project schemas
-            import re
-            raw_profile = Config.get_active_profile()
-            active_profile = raw_profile if (raw_profile and re.match(r"^[a-zA-Z0-9_]+$", raw_profile)) else "personal"
-            target_schemas = [active_profile, "financials", "core", "investment", "market", "audit", "system", "public"]
-            if schema:
-                if schema in target_schemas:
-                    target_schemas.remove(schema)
-                target_schemas = [schema] + target_schemas
-
-            search_path = ",".join(target_schemas)
+            search_path = cls._build_search_path(schema)
             with conn.cursor() as cur:
                 cur.execute(f"SET search_path TO {search_path}")
             yield conn
@@ -128,16 +133,7 @@ class DatabaseManager:
         active_pool = cls._pool
         conn = active_pool.getconn()
         try:
-            import re
-            raw_profile = Config.get_active_profile()
-            active_profile = raw_profile if (raw_profile and re.match(r"^[a-zA-Z0-9_]+$", raw_profile)) else "personal"
-            target_schemas = [active_profile, "financials", "core", "investment", "market", "audit", "system", "public"]
-            if schema:
-                if schema in target_schemas:
-                    target_schemas.remove(schema)
-                target_schemas = [schema] + target_schemas
-
-            search_path = ",".join(target_schemas)
+            search_path = cls._build_search_path(schema)
             with conn.cursor() as cur:
                 cur.execute(f"SET search_path TO {search_path}")
 
