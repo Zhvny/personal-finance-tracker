@@ -33,3 +33,23 @@ def test_nginx_points_to_gateway_and_proxies_ws():
     assert "server api:8444;" not in conf
     assert "location ^~ /ws/" in conf
     assert "location ^~ /api/ws/" in conf
+
+
+def test_dev_compose_forwards_auth_envs_and_config_parses_database_url(monkeypatch):
+    data = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+    gw_env = data["services"]["gateway"]["environment"]
+    for key in ("FINANCE_TRACKER_API_KEY", "FINANCE_TRACKER_HMAC_KEY", "ALLOWED_IP_WHITELIST"):
+        assert key in gw_env
+
+    from packages.core.infrastructure.config import Config
+
+    for key in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_HOST", "POSTGRES_PORT"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://pguser:p%40ss@postgres:5433/appdb?schema=public")
+    assert Config._resolve_postgres_config() == {
+        "db": "appdb",
+        "user": "pguser",
+        "password": "p@ss",
+        "host": "postgres",
+        "port": "5433",
+    }

@@ -27,6 +27,7 @@ class DatabaseManager:
             with cls._lock:
                 if cls._pool is None:
                     try:
+                        Config._refresh_postgres_config()
                         cls._pool = pool.ThreadedConnectionPool(
                             minconn=5,
                             maxconn=100,

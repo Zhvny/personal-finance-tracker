@@ -48,6 +48,10 @@ x-python-common: &python-common
     # Resolves from shell env first, then project .env (compose default) —
     # CI provides a dummy via job env; dev uses the real .env value.
     SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env or environment}
+    FINANCE_TRACKER_API_KEY: ${FINANCE_TRACKER_API_KEY:-}
+    FINANCE_TRACKER_HMAC_KEY: ${FINANCE_TRACKER_HMAC_KEY:-}
+    FINANCE_TRACKER_DEV_MODE: ${FINANCE_TRACKER_DEV_MODE:-}
+    ALLOWED_IP_WHITELIST: ${ALLOWED_IP_WHITELIST:-}
   volumes: &python-volumes
     - ./apps:/app/apps
     - ./packages:/app/packages

@@ -119,6 +119,7 @@ class Config:
 
             # Ensure we re-read the key after loading .env
             cls.ENCRYPTION_KEY = os.environ.get("ENCRYPTION_KEY", "")
+            cls._refresh_postgres_config()
 
             # Isolate yfinance cache to project directory
             cache_dir = cls.BASE_DIR / ".cache" / "yfinance"
@@ -191,12 +192,40 @@ class Config:
             "market": cls.BASE_DIR / "data" / "market.db",
         }
 
+    @staticmethod
+    def _resolve_postgres_config() -> Dict[str, str]:
+        from urllib.parse import unquote, urlparse
+
+        parsed = None
+        db_url = os.environ.get("DATABASE_URL", "").strip()
+        if db_url.startswith(("postgres://", "postgresql://")):
+            parsed = urlparse(db_url)
+
+        url_db = (parsed.path or "").lstrip("/") if parsed else ""
+        return {
+            "db": os.environ.get("POSTGRES_DB") or url_db or "finance_tracker",
+            "user": os.environ.get("POSTGRES_USER") or (unquote(parsed.username) if parsed and parsed.username else "") or "postgres",
+            "password": os.environ.get("POSTGRES_PASSWORD") or (unquote(parsed.password) if parsed and parsed.password else "") or "postgres",
+            "host": os.environ.get("POSTGRES_HOST") or (parsed.hostname if parsed and parsed.hostname else "") or "localhost",
+            "port": os.environ.get("POSTGRES_PORT") or (str(parsed.port) if parsed and parsed.port else "") or "5432",
+        }
+
+    @classmethod
+    def _refresh_postgres_config(cls) -> None:
+        pg = cls._resolve_postgres_config()
+        cls.POSTGRES_DB = pg["db"]
+        cls.POSTGRES_USER = pg["user"]
+        cls.POSTGRES_PASSWORD = pg["password"]
+        cls.POSTGRES_HOST = pg["host"]
+        cls.POSTGRES_PORT = pg["port"]
+
     # Postgres Configuration
-    POSTGRES_DB: str = os.environ.get("POSTGRES_DB", "finance_tracker")
-    POSTGRES_USER: str = os.environ.get("POSTGRES_USER", "postgres")
-    POSTGRES_PASSWORD: str = os.environ.get("POSTGRES_PASSWORD", "postgres")
-    POSTGRES_HOST: str = os.environ.get("POSTGRES_HOST", "localhost")
-    POSTGRES_PORT: str = os.environ.get("POSTGRES_PORT", "5432")
+    _pg_init = _resolve_postgres_config()
+    POSTGRES_DB: str = _pg_init["db"]
+    POSTGRES_USER: str = _pg_init["user"]
+    POSTGRES_PASSWORD: str = _pg_init["password"]
+    POSTGRES_HOST: str = _pg_init["host"]
+    POSTGRES_PORT: str = _pg_init["port"]
 
     @classmethod
     def get_db_path(cls, name: str) -> str:

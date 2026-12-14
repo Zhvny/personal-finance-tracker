@@ -330,3 +330,30 @@ def test_dev_mode_production_override(monkeypatch):
     monkeypatch.setenv("FINANCE_TRACKER_DEV_MODE", "1")
     monkeypatch.setenv("ENVIRONMENT", "production")
     assert sec.is_dev_mode() is False
+
+
+@pytest.mark.asyncio
+async def test_dev_mode_valid_api_key_allowed_from_non_loopback(monkeypatch):
+    """In DEV_MODE=1, a valid API key from a container/proxy IP must pass (not 403 loopback-only)."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("FINANCE_TRACKER_DEV_MODE", "1")
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.setenv("FINANCE_TRACKER_API_KEY", "smoke-test-key")
+    req = SimpleNamespace(client=SimpleNamespace(host="172.21.0.8"), headers={})
+    assert await sec.verify_api_key(token="smoke-test-key", request=req) == "smoke-test-key"
+
+
+@pytest.mark.asyncio
+async def test_dev_mode_missing_token_still_denied_from_non_loopback(monkeypatch):
+    """In DEV_MODE=1, anonymous/dev-bypass from non-loopback IP stays 403."""
+    from types import SimpleNamespace
+    from fastapi import HTTPException
+
+    monkeypatch.setenv("FINANCE_TRACKER_DEV_MODE", "1")
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.setenv("FINANCE_TRACKER_API_KEY", "smoke-test-key")
+    req = SimpleNamespace(client=SimpleNamespace(host="172.21.0.8"), headers={})
+    with pytest.raises(HTTPException) as exc:
+        await sec.verify_api_key(token=None, request=req)
+    assert exc.value.status_code == 403

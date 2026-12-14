@@ -358,6 +358,9 @@ async def verify_api_key(
         )
 
     if _is_dev_mode():
+        api_key = _get_api_key()
+        if token and token != "dev" and (_is_valid_user_session(token) or (api_key and _key_matches(token))):
+            return token
         client_ip = request.client.host if request and request.client else ""
         if client_ip not in LOOPBACK_IPS:
             logger.warning("[security] DEV_MODE authentication bypass denied for non-loopback client")
@@ -370,16 +373,13 @@ async def verify_api_key(
             # (e.g. resurrected from .env by load_dotenv) must never grant
             # anonymous or magic-token access alongside a real credential.
             # Exception: explicit test harnesses (TESTING=1, set by tests/conftest.py).
-            if _get_api_key() and os.environ.get("TESTING") != "1":
+            if api_key and os.environ.get("TESTING") != "1":
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Invalid or missing API key.",
                     headers={"WWW-Authenticate": "Bearer"},
                 )
             return token or "dev"
-        api_key = _get_api_key()
-        if token == "dev" or _is_valid_user_session(token) or (api_key and _key_matches(token)):
-            return token
         logger.warning("[security] invalid Bearer token provided in DEV_MODE")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
