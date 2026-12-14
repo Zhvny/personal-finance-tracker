@@ -102,3 +102,31 @@ def test_xff_ignored_for_untrusted_direct_ip():
 def test_xff_trusted_for_private_proxy():
     req = _req(client_ip="172.17.0.1", headers={"x-forwarded-for": "203.0.113.9, 172.17.0.1"})
     assert core._effective_client_ip(req) == "203.0.113.9"
+
+
+@pytest.mark.asyncio
+async def test_ip_whitelist_default_deny_blocks_public_ip(monkeypatch):
+    monkeypatch.delenv("ALLOWED_IP_WHITELIST", raising=False)
+    req = _req(method="GET", client_ip="8.8.8.8", headers={})
+
+    async def _next(_):
+        raise AssertionError("should not reach handler")
+
+    resp = await core.audit_middleware(req, _next)
+    assert resp.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_ip_whitelist_allows_valid_service_token(monkeypatch):
+    monkeypatch.delenv("ALLOWED_IP_WHITELIST", raising=False)
+    monkeypatch.setenv("ALPHA_SERVICE_TOKEN", "svc-secret")
+    monkeypatch.setenv("FINANCE_TRACKER_RATE_LIMIT", "0")
+    monkeypatch.setattr(core, "_write_audit", lambda **_: None)
+    req = _req(method="GET", client_ip="8.8.8.8", headers={"x-service-token": "svc-secret"})
+
+    async def _next(_):
+        return SimpleNamespace(status_code=200, headers={})
+
+    resp = await core.audit_middleware(req, _next)
+    assert resp.status_code == 200
+    assert resp.headers["X-Request-ID"]
