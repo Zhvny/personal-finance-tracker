@@ -8,10 +8,14 @@
 #   docker compose --env-file .env.prod -f docker-compose.prod.yml down
 #
 # Required environment variables (see .env.prod.example):
-#   POSTGRES_PASSWORD    - Strong database password
-#   SECRET_KEY           - App secret key
-#   GEMINI_API_KEY       - Gemini API key (optional)
-#   NEXT_PUBLIC_SITE_URL - Public domain (e.g., https://finance.example.com)
+#   POSTGRES_PASSWORD      - Strong database password
+#   SECRET_KEY             - App secret key
+#   ALPHA_SERVICE_TOKEN    - Gateway->downstream service token
+#   FINANCE_TRACKER_API_KEY - Client API key (also used by web server proxy)
+#   FINANCE_TRACKER_HMAC_KEY - Optional HMAC signing key (falls back to API key)
+#   ALLOWED_IP_WHITELIST   - Explicit IPs/CIDRs or * (default-deny when empty)
+#   GEMINI_API_KEY         - Gemini API key (optional)
+#   NEXT_PUBLIC_SITE_URL   - Public domain (e.g., https://finance.example.com)
 #
 # honey: shared image + shared Postgres across services (stage-1).
 # Trigger to split: a service needs independent scaling or deploy cadence.
@@ -23,11 +27,14 @@ x-python-common: &python-common
     dockerfile: Dockerfile
   restart: always
   environment: &python-env
-
     HOST: "0.0.0.0"
     DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/finance_tracker?schema=public
     GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-    SECRET_KEY: ${SECRET_KEY}
+    SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
+    ALPHA_SERVICE_TOKEN: ${ALPHA_SERVICE_TOKEN:?ALPHA_SERVICE_TOKEN must be set}
+    FINANCE_TRACKER_API_KEY: ${FINANCE_TRACKER_API_KEY:?FINANCE_TRACKER_API_KEY must be set}
+    FINANCE_TRACKER_HMAC_KEY: ${FINANCE_TRACKER_HMAC_KEY:-}
+    ALLOWED_IP_WHITELIST: ${ALLOWED_IP_WHITELIST:-}
   depends_on:
     postgres:
       condition: service_healthy
@@ -177,6 +184,8 @@ services:
       NODE_ENV: production
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://gateway:8444}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+      ALPHA_API_INTERNAL_URL: ${ALPHA_API_INTERNAL_URL:-http://gateway:8444}
+      FINANCE_TRACKER_API_KEY: ${FINANCE_TRACKER_API_KEY:?FINANCE_TRACKER_API_KEY must be set}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 30s

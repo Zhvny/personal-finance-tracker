@@ -29,6 +29,33 @@ spec:
           value: "8444"
         - name: ALPHA_GATEWAY_TARGETS
           value: "platform=http://alpha-platform:8450,ledger=http://alpha-ledger:8451,portfolio=http://alpha-portfolio:8452,market=http://alpha-market:8453,insights=http://alpha-insights:8454,engagement=http://alpha-engagement:8455"
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8444
         livenessProbe:

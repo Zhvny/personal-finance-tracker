@@ -41,6 +41,14 @@
 5. **Add CI check:** render manifests and assert required env keys present (code-only gate).
 6. **Before prod apply:** confirm secret manager keys exist and values rotated (B3).
 
+## Status (this pass)
+
+- [x] (1/2/3 partial) Prod compose + k8s gateway/domain-services patched to reference required env/secret keys; `.env.example` + `.env.prod.example` updated.
+- [ ] Secret manager / cluster `app-secret` keys must be created with real values before prod/k8s apply (B3, owner action).
+- [ ] Decide `ALLOWED_IP_WHITELIST` value for real ingress path (default-deny blocks non-loopback when empty).
+- [ ] CI manifest/env-contract check not added yet.
+- [ ] Dev compose still allows empty `FINANCE_TRACKER_API_KEY` (friction vs convenience tradeoff).
+
 ## Not audited (needs access)
 
 - Actual cluster secret values / secret manager bindings

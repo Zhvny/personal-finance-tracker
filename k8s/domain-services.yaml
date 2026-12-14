@@ -28,6 +28,33 @@ spec:
             secretKeyRef:
               name: db-secret
               key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8450
         livenessProbe:
@@ -97,6 +124,33 @@ spec:
             secretKeyRef:
               name: db-secret
               key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8451
         livenessProbe:
@@ -166,6 +220,33 @@ spec:
             secretKeyRef:
               name: db-secret
               key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8452
         livenessProbe:
@@ -235,6 +316,33 @@ spec:
             secretKeyRef:
               name: db-secret
               key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8453
         livenessProbe:
@@ -304,6 +412,33 @@ spec:
             secretKeyRef:
               name: db-secret
               key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8454
         livenessProbe:
@@ -373,6 +508,33 @@ spec:
             secretKeyRef:
               name: db-secret
               key: DATABASE_URL
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: SECRET_KEY
+        - name: ALPHA_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALPHA_SERVICE_TOKEN
+        - name: FINANCE_TRACKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_API_KEY
+        - name: ALLOWED_IP_WHITELIST
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: ALLOWED_IP_WHITELIST
+              optional: true
+        - name: FINANCE_TRACKER_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FINANCE_TRACKER_HMAC_KEY
+              optional: true
         ports:
         - containerPort: 8455
         livenessProbe:
