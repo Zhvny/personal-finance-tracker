@@ -48,22 +48,16 @@ status = "frozen"
 role = "manifest deployment"
 status = "canonical"
 
-# Known-broken runtime (dipindah dari STATE.md §"Known remaining" — sekarang satu tempat).
+# Known-broken runtime / unverified (update saat smoke/evidence berubah).
 [[broken]]
-item = "/stocks/*, /ml-stocks"
-symptom = "502 + circuit-open"
+item = "/stocks/*, /ml-stocks (runtime compose/k8s)"
+symptom = "boot-crash fixed (lazy init); full gateway+env smoke not yet re-verified on running Docker stack"
 owner = "market"
 
 [[broken]]
-item = "/merchant-map; /goals/undefined"
-symptom = "400/502 (merchant); 422 (frontend state bug)"
-owner = "insights/frontend"
-
-[[broken]]
-item = "alpha-cli-1 container"
-symptom = "restart-loop (pre-existing CLI worker)"
-owner = "apps/cli"
-
+item = "Prod/K8s auth env parity"
+symptom = "prod compose + k8s manifests patched for required secrets; cluster/prod secret values and real smoke still pending (B3/Q3.2)"
+owner = "ops"
 # Arah kanonik per grup duplikat (hasil scan md5 Task 2).
 # `require_identical = true` (default): path dipindah HANYA bila seluruh file-nya
 # byte-identik dengan `canonical`; kalau ada konten unik -> review manual, tidak dipindah.
@@ -150,7 +144,7 @@ known_gaps = []
 [service.market]
 purpose = "stocks, ML inference, genetic optimizer, butterfly risk map, Agent Senate, market scheduler"
 owns = ["stocks", "ml_stocks", "genetic", "butterfly", "senate", "scheduler", "scheduler_status", "/api/genetic/universe/audit"]
-known_gaps = ["/stocks/* dan /ml-stocks 502 + circuit-open (belum diinvestigasi)"]
+known_gaps = ["boot-crash fixed via lazy init; butuh compose smoke dengan env auth lengkap untuk konfirmasi runtime"]
 
 [service.insights]
 purpose = "OCR receipts, merchant map, AI advisor, analytics, anomalies, health score"
