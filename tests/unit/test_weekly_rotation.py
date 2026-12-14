@@ -232,8 +232,10 @@ def test_api_weekly_rotation_and_claims(db_conn, monkeypatch):
     from fastapi.testclient import TestClient
     from packages.api.backend.routers.rewards import router
     from packages.api.backend.security.core import require_scope
+    from packages.core.domain.services.reward_rotation_service import get_current_week_start
 
     monkeypatch.setenv("FINANCE_TRACKER_DEV_MODE", "1")
+    current_week = get_current_week_start().isoformat()
 
     app = FastAPI()
     # Override auth to no-op for unit testing
@@ -246,10 +248,10 @@ def test_api_weekly_rotation_and_claims(db_conn, monkeypatch):
         client = TestClient(app)
 
         # 1. GET Catalogue
-        res = client.get("/api/rewards/catalogue", params={"profile_id": "prof_1", "week_start": "2026-10-19"})
+        res = client.get("/api/rewards/catalogue", params={"profile_id": "prof_1", "week_start": current_week})
         assert res.status_code == 200
         cat = res.json()
-        assert cat["week_start"] == "2026-10-19"
+        assert cat["week_start"] == current_week
         assert len(cat["items"]) == 12
         assert cat["items"][0]["claimed"] is False
         assert cat["halal_only"] is True
@@ -264,7 +266,7 @@ def test_api_weekly_rotation_and_claims(db_conn, monkeypatch):
         assert res_pref.json()["halal_only"] is False
 
         # Verify catalogue returns updated preference
-        res_cat2 = client.get("/api/rewards/catalogue", params={"profile_id": "prof_1", "week_start": "2026-10-19"})
+        res_cat2 = client.get("/api/rewards/catalogue", params={"profile_id": "prof_1", "week_start": current_week})
         assert res_cat2.status_code == 200
         assert res_cat2.json()["halal_only"] is False
 
@@ -272,7 +274,7 @@ def test_api_weekly_rotation_and_claims(db_conn, monkeypatch):
         item_id = cat["items"][0]["id"]
         res_claim = client.post(
             "/api/rewards/weekly/claim",
-            json={"profile_id": "prof_1", "item_id": item_id, "week_start": "2026-10-19"},
+            json={"profile_id": "prof_1", "item_id": item_id, "week_start": current_week},
         )
         assert res_claim.status_code == 200
         claim_data = res_claim.json()
@@ -282,7 +284,7 @@ def test_api_weekly_rotation_and_claims(db_conn, monkeypatch):
         # 3. Double claim -> 409 Conflict
         res_dup = client.post(
             "/api/rewards/weekly/claim",
-            json={"profile_id": "prof_1", "item_id": item_id, "week_start": "2026-10-19"},
+            json={"profile_id": "prof_1", "item_id": item_id, "week_start": current_week},
         )
         assert res_dup.status_code == 409
 
